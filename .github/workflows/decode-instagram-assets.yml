@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "instagram/**/*.b64"
+      - "instagram/**/*.b64part*"
 
 permissions:
   contents: write
@@ -18,6 +19,22 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s globstar nullglob
+
+          parts=(instagram/**/*.b64part*)
+          if [ ${#parts[@]} -gt 0 ]; then
+            declare -A seen
+            for p in "${parts[@]}"; do
+              base="${p%.b64part*}"
+              seen["$base"]=1
+            done
+            for base in "${!seen[@]}"; do
+              out="${base}.b64"
+              cat $(ls -1 ${base}.b64part* | sort) > "$out"
+              rm -f ${base}.b64part*
+              echo "Assembled $out"
+            done
+          fi
+
           files=(instagram/**/*.b64)
           if [ ${#files[@]} -eq 0 ]; then
             echo "No .b64 files to decode"
