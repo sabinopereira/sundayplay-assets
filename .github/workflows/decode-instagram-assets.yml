@@ -5,7 +5,6 @@ on:
   push:
     paths:
       - "instagram/**/*.b64"
-      - "instagram/**/*.b64part*"
 
 permissions:
   contents: write
